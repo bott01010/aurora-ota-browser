@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; connect-src 'self'; font-src 'self' data:">
+  <title>Aurora OTA 浏览器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app is-start" id="app">
+
+  <!-- ===================== 顶部工具栏（Safari 风格） ===================== -->
+  <header class="titlebar" id="titlebar">
+    <div class="traffic" id="traffic">
+      <button class="tl tl-close" id="tl-close" title="关闭" aria-label="关闭"><span>×</span></button>
+      <button class="tl tl-min" id="tl-min" title="最小化" aria-label="最小化"><span>−</span></button>
+      <button class="tl tl-max" id="tl-max" title="最大化" aria-label="最大化"><span>+</span></button>
+    </div>
+
+    <div class="nav-group">
+      <button class="icon-btn" id="btn-back" title="后退 (Alt+←)" aria-label="后退" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-forward" title="前进 (Alt+→)" aria-label="前进" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <form class="address-form" id="address-form" autocomplete="off">
+      <div class="address-pill" id="address-pill">
+        <span class="addr-icon" id="addr-icon" title="权限已自动放行">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5.4c0 4.4-2.9 8-7 9.6-4.1-1.6-7-5.2-7-9.6V6l7-3z" fill="rgba(10,132,255,.14)"/>
+            <path d="M9 12l2.2 2.2L15.4 10"/>
+          </svg>
+        </span>
+        <input id="address-input" type="text" spellcheck="false" placeholder="搜索或输入网站名称" aria-label="地址栏">
+        <button type="button" class="addr-reload" id="btn-reload" title="重新载入 (Ctrl+R)" aria-label="重新载入">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 4.5V10H15"/>
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <div class="toolbar-actions">
+      <button class="icon-btn" id="btn-home" title="起始页 (Ctrl+H)" aria-label="起始页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6.2 9.8V20h11.6V9.8"/><path d="M10 20v-5.2h4V20"/></svg>
+      </button>
+      <button class="icon-btn has-badge" id="btn-perm" title="权限中心" aria-label="权限中心">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.4c0 4.4-2.9 8-7 9.6-4.1-1.6-7-5.2-7-9.6V6l7-3z"/><path d="M9 12l2.2 2.2L15.4 10"/></svg>
+        <span class="badge-dot"></span>
+      </button>
+      <button class="icon-btn chip-btn" id="btn-ota" title="OTA 控制台 (Ctrl+J)" aria-label="OTA 控制台">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.4"/><rect x="10" y="10" width="4" height="4" rx=".9" fill="currentColor" stroke="none"/><path d="M9.2 3.2v3.3M14.8 3.2v3.3M9.2 17.5v3.3M14.8 17.5v3.3M3.2 9.2h3.3M3.2 14.8h3.3M17.5 9.2h3.3M17.5 14.8h3.3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== 标签栏 ===================== -->
+  <div class="tabbar" id="tabbar">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <button class="tab-add" id="tab-add" title="新建标签页 (Ctrl+T)" aria-label="新建标签页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+
+  <!-- ===================== 内容区 ===================== -->
+  <main class="content" id="content">
+
+    <!-- 起始页 -->
+    <section class="start-view" id="start-view">
+      <div class="start-inner">
+        <div class="start-hero">
+          <div class="hero-text">
+            <div class="hero-date" id="hero-date">12月23日 星期三</div>
+            <div class="hero-greet" id="hero-greet">下午好</div>
+          </div>
+          <div class="hero-clock" id="hero-clock">10:19</div>
+        </div>
+
+        <form class="start-search" id="start-search-form" autocomplete="off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="start-search-input" type="text" placeholder="搜索或输入网站名称" spellcheck="false" aria-label="搜索或输入网址">
+          <kbd>Ctrl K</kbd>
+        </form>
+
+        <div class="start-section-head">
+          <h2>个人收藏</h2>
+          <span class="hint">点击「OTA 控制台」直接升级固件，点击「权限自检」验证网页端能力</span>
+        </div>
+        <div class="favorites" id="favorites"></div>
+
+        <div class="start-cards">
+          <section class="glass-card card-ota">
+            <div class="card-top">
+              <span class="card-glyph blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.4"/><rect x="10" y="10" width="4" height="4" rx=".9" fill="currentColor" stroke="none"/><path d="M9.2 3.2v3.3M14.8 3.2v3.3M9.2 17.5v3.3M14.8 17.5v3.3M3.2 9.2h3.3M3.2 14.8h3.3M17.5 9.2h3.3M17.5 14.8h3.3"/></svg>
+              </span>
+              <div>
+                <h3>固件 OTA 快捷入口</h3>
+                <p>网页直接使用蓝牙、串口、USB 与本地网络，无需额外配置</p>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary" id="card-btn-ota">打开 OTA 控制台</button>
+              <button class="btn" id="card-btn-demo">打开权限自检页</button>
+            </div>
+            <div class="mini-steps"><span>① 连接设备</span><span>② 选择固件</span><span>③ 一键升级</span></div>
+          </section>
+
+          <section class="glass-card card-privacy">
+            <div class="card-top">
+              <span class="card-glyph green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.4c0 4.4-2.9 8-7 9.6-4.1-1.6-7-5.2-7-9.6V6l7-3z"/><path d="M9 12l2.2 2.2L15.4 10"/></svg>
+              </span>
+              <div>
+                <h3>隐私与权限报告</h3>
+                <p id="privacy-sub">已为 OTA 场景自动放行权限</p>
+              </div>
+            </div>
+            <div class="privacy-big"><span id="perm-count">8</span><small>类权限自动放行</small></div>
+            <div class="chip-row" id="perm-chips"></div>
+            <button class="link-btn" id="card-btn-perm">查看权限中心 →</button>
+          </section>
+        </div>
+
+        <div class="start-tip">在地址栏输入网址即可浏览任意网页 · 网页请求蓝牙 / 串口 / 本地网络权限时会被自动放行 · 内置模拟设备可离线演示完整 OTA 流程</div>
+      </div>
+    </section>
+
+    <!-- 网页视图容器 -->
+    <div class="webviews" id="webviews"></div>
+
+    <!-- 加载失败页 -->
+    <section class="error-view" id="error-view" hidden>
+      <div class="error-card">
+        <div class="error-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 9.5v5"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <h2>无法打开该页面</h2>
+        <p id="error-desc">服务器已停止响应，或者网络连接已中断。</p>
+        <div class="error-actions">
+          <button class="btn btn-primary" id="error-retry">重新载入</button>
+          <button class="btn" id="error-home">返回起始页</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== OTA 控制台侧栏 ===================== -->
+    <aside class="ota-panel" id="ota-panel" aria-hidden="true">
+      <div class="ota-head">
+        <div class="ota-title">
+          <span class="ota-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.4"/><rect x="10" y="10" width="4" height="4" rx=".9" fill="currentColor" stroke="none"/><path d="M9.2 3.2v3.3M14.8 3.2v3.3M9.2 17.5v3.3M14.8 17.5v3.3M3.2 9.2h3.3M3.2 14.8h3.3M17.5 9.2h3.3M17.5 14.8h3.3"/></svg>
+          </span>
+          <div>
+            <h2>固件 OTA 控制台</h2>
+            <p>本地直连通道 · 已就绪</p>
+          </div>
+        </div>
+        <button class="icon-btn" id="ota-close" title="关闭面板" aria-label="关闭面板">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="segmented" id="ota-tabs" role="tablist">
+        <button class="seg-btn active" data-tab="wifi" role="tab">Wi-Fi 升级</button>
+        <button class="seg-btn" data-tab="ble" role="tab">蓝牙 / 串口</button>
+      </div>
+
+      <div class="ota-body">
+        <!-- Wi-Fi OTA -->
+        <div class="ota-tab active" id="ota-tab-wifi">
+          <div class="field">
+            <label for="ota-url">设备地址 <span class="label-hint">默认已填入内置模拟设备，可改成真实设备</span></label>
+            <div class="field-row">
+              <input id="ota-url" class="text-input" type="text" spellcheck="false" placeholder="http://192.168.4.1">
+              <button class="btn btn-small" id="btn-probe" type="button">检测设备</button>
+            </div>
+            <div class="probe-result" id="probe-result" hidden></div>
+          </div>
+
+          <div class="field">
+            <label>固件文件 <span class="label-hint">.bin / .fw / .hex / .img 等任意文件，最大 64MB</span></label>
+            <!-- 不加 accept：Windows 的对话框只按 accept 过滤，会把其它扩展名的固件藏掉；大小在 app.js 里校验 -->
+            <input type="file" id="ota-file" hidden>
+            <button class="dropzone" id="btn-pick-file" type="button">
+              <span class="drop-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              </span>
+              <span class="drop-text">
+                <strong id="fw-name">点击选择固件文件</strong>
+                <small id="fw-sub">也可以先生成一份测试固件来体验完整流程</small>
+              </span>
+            </button>
+            <button class="link-btn" id="btn-gen-fw" type="button">没有固件？生成 1.5MB 测试固件（演示用）</button>
+          </div>
+
+          <div class="field">
+            <label for="ota-mode">上传方式</label>
+            <select id="ota-mode" class="select-input">
+              <option value="raw">POST 原始二进制（ESP32 Update 等）</option>
+              <option value="form">POST 表单字段 firmware（multipart）</option>
+            </select>
+          </div>
+
+          <div class="ota-progress" id="ota-progress">
+            <div class="progress-head"><span id="upload-status">等待开始</span><span id="upload-pct">0%</span></div>
+            <div class="progress-track"><div class="progress-fill" id="upload-fill"></div></div>
+          </div>
+
+          <div class="ota-actions">
+            <button class="btn btn-primary btn-block" id="btn-upload" type="button">开始升级</button>
+          </div>
+
+          <div class="log-box" id="ota-log" aria-live="polite"></div>
+        </div>
+
+        <!-- 蓝牙 / 串口 -->
+        <div class="ota-tab" id="ota-tab-ble">
+          <section class="cap-card">
+            <span class="cap-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>
+            </span>
+            <div class="cap-text">
+              <h4>蓝牙 Web Bluetooth（BLE）</h4>
+              <p>网页调用 <code>navigator.bluetooth.requestDevice()</code> 时自动放行并接管设备选择；默认自动选中第一个匹配设备，蓝牙配对也会自动确认。</p>
+            </div>
+            <button class="btn btn-small" id="btn-open-ble-demo" type="button">打开自检页</button>
+          </section>
+
+          <section class="cap-card">
+            <span class="cap-icon orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8v8M4.5 9.5v5M17.5 8v8M19.5 9.5v5"/><rect x="8.5" y="6.5" width="7" height="11" rx="2"/><path d="M12 9.5v5"/></svg>
+            </span>
+            <div class="cap-text">
+              <h4>串口 / USB / HID</h4>
+              <p>Web Serial、WebUSB、WebHID 自动授权：网页请求设备时自动选择第一个可用端口或设备，并持久记住授权，适合 ESP 串口烧录与 USB 调试。</p>
+            </div>
+            <button class="btn btn-small" id="btn-open-serial-demo" type="button">打开自检页</button>
+          </section>
+
+          <section class="cap-card">
+            <span class="cap-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5a13 13 0 0 1 17 0"/><path d="M6.5 13a8.5 8.5 0 0 1 11 0"/><path d="M9.5 16.3a4 4 0 0 1 5 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <div class="cap-text">
+              <h4>本地网络 / Wi-Fi OTA</h4>
+              <p>放行本地网络请求、混合内容与局域网自签证书。左侧「Wi-Fi 升级」走主进程直连通道，不受 CORS 限制，可直接把固件 POST 给设备。</p>
+            </div>
+          </section>
+
+          <div class="tip-card">
+            <h4>小贴士</h4>
+            <ul>
+              <li>Web Bluetooth 只能连接 BLE（低功耗蓝牙，GATT 服务）。经典蓝牙 SPP 模块请先在系统里配对成虚拟串口，再用 Web Serial 打开。</li>
+              <li>第三方网页调用蓝牙 / 串口必须运行在 HTTPS 或 localhost 下，这是 Chromium 的安全要求，本浏览器已自动满足内置页面。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================== 权限中心浮层 ===================== -->
+    <div class="perm-popover" id="perm-popover" hidden>
+      <div class="perm-head">
+        <span class="perm-head-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.4c0 4.4-2.9 8-7 9.6-4.1-1.6-7-5.2-7-9.6V6l7-3z"/><path d="M9 12l2.2 2.2L15.4 10"/></svg>
+        </span>
+        <div>
+          <h3>权限自动放行中</h3>
+          <p>网页请求以下能力时无需再手动点「允许」</p>
+        </div>
+      </div>
+      <div class="perm-grid" id="perm-list"></div>
+
+      <div class="perm-toggle-row">
+        <div>
+          <strong>自动选择第一个蓝牙设备</strong>
+          <small>关闭后，网页请求蓝牙时会弹出设备列表</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-auto-ble" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="perm-log-head">最近授权记录</div>
+      <div class="perm-log" id="perm-log"></div>
+    </div>
+
+    <!-- ===================== 蓝牙设备选择弹窗 ===================== -->
+    <div class="ble-modal" id="ble-modal" hidden>
+      <div class="ble-backdrop" id="ble-backdrop"></div>
+      <div class="ble-card">
+        <div class="ble-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>
+        </div>
+        <h3>网页正在请求蓝牙设备</h3>
+        <p class="ble-sub" id="ble-sub">来源：—</p>
+        <div class="ble-list" id="ble-list"></div>
+        <button class="btn btn-block" id="ble-cancel" type="button">取消</button>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack"></div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

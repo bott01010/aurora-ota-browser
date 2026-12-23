@@ -1,0 +1,21 @@
+# dependencies & build outputs
+node_modules/
+ios/build/
+ios/Payload/
+ios/*.ipa
+ios/build.log
+ios/AuroraOTA.xcodeproj/
+dist/
+
+# test artifacts & local runtime
+test/artifacts/userData/
+test/artifacts/stdout.log
+test/artifacts/smoke.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# local assistant workspace / app state
+.workbuddy/
+*.miora

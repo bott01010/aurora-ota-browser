@@ -1,0 +1,5 @@
+version: 1
+bundleID: com.aurora.otabrowser
+product: AuroraOTA
+infoPath: Info.plist
+iconPath: Resources/AppIcon.png

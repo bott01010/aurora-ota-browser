@@ -1,0 +1,207 @@
+{
+  "finishedAt": "2026-12-23T03:06:40.931Z",
+  "electron": "45.8.2",
+  "chrome": "156.0.8078.159",
+  "node": "24.24.0",
+  "platform": "win32",
+  "total": 28,
+  "passed": 28,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "Electron 应用信息与本地服务端口",
+      "pass": true,
+      "detail": "electron=45.8.2 chrome=156.0.8078.159 localBase=http://127.0.0.1:47800"
+    },
+    {
+      "name": "起始页渲染（收藏 / 权限卡片 / 时钟 / 标签）",
+      "pass": true,
+      "detail": "{\"title\":\"Aurora OTA 浏览器\",\"startVisible\":true,\"favorites\":8,\"permItems\":8,\"permChips\":6,\"clock\":\"11:06\",\"greet\":\"上午好\",\"date\":\"12月23日 星期三\",\"permCount\":\"8\",\"address\":\"搜索或输入网站名称\",\"tabs\":1}"
+    },
+    {
+      "name": "OTA 控制台滑出并预填模拟设备地址",
+      "pass": true,
+      "detail": "{\"open\":true,\"cls\":\"ota-panel open\",\"url\":\"http://127.0.0.1:47800/mock-device\"}"
+    },
+    {
+      "name": "探测内置模拟设备成功",
+      "pass": true,
+      "detail": "已连接：Aurora Mock ESP32-S3 · 固件 1.4.2 · ESP32-S3 (模拟)"
+    },
+    {
+      "name": "生成 1.5MB 测试固件",
+      "pass": true,
+      "detail": "aurora-demo-1.5MB.bin:1572864"
+    },
+    {
+      "name": "模拟固件升级完成（进度 100% / 按钮复位）",
+      "pass": true,
+      "detail": "{\"status\":\"升级完成，设备已重启\",\"pct\":\"100%\",\"width\":\"100%\",\"btnText\":\"开始升级\"}"
+    },
+    {
+      "name": "本地模拟设备收到完整固件（1.5MB）",
+      "pass": true,
+      "detail": "{\"uploads\":1,\"lastUpload\":{\"at\":1797995191264,\"bytes\":1572864,\"sha\":\"8ecb5aaf1b3d47d0\"},\"mock\":{\"version\":\"1.4.2+ota.1\",\"bootCount\":1,\"lastSize\":1572864,\"lastSha\":\"8ecb5aaf1b3d47d0\"}}"
+    },
+    {
+      "name": "自检页作为网页标签加载于安全上下文（127.0.0.1）",
+      "pass": true,
+      "detail": "{\"secure\":true,\"origin\":\"http://127.0.0.1:47800\",\"bluetooth\":true,\"serial\":true,\"usb\":true,\"hid\":true,\"bluetoothAvailable\":true,\"title\":\"Web 权限自检 · Aurora OTA 浏览器\",\"port\":\"47800\"}"
+    },
+    {
+      "name": "网页可用 Web Bluetooth API",
+      "pass": true,
+      "detail": "bluetooth=true adapterAvailable=true"
+    },
+    {
+      "name": "网页可用 Web Serial API",
+      "pass": true,
+      "detail": "serial=true"
+    },
+    {
+      "name": "网页可用 WebUSB 与 WebHID API",
+      "pass": true,
+      "detail": "usb=true hid=true"
+    },
+    {
+      "name": "通知权限请求被自动放行 → granted",
+      "pass": true,
+      "detail": "granted"
+    },
+    {
+      "name": "网页 Web Serial requestPort() 自动选中第一个串口",
+      "pass": true,
+      "detail": "已授权串口：VID 0x1a86 / PID 0xe30b"
+    },
+    {
+      "name": "Web Serial getPorts() 权限检查通过",
+      "pass": true,
+      "detail": "已授权串口数=8"
+    },
+    {
+      "name": "网页 Web Bluetooth requestDevice() 触发主进程设备选择接管",
+      "pass": true,
+      "detail": "{\"modalHidden\":true,\"listCount\":0,\"scanning\":true,\"result\":\"已连接：未命名设备\\n设备 ID：WceIDq+rYyFRaVNnn6jGFQ==\\nGATT 已连接：false\"}"
+    },
+    {
+      "name": "网页可跨域访问本地设备接口（localhost → 127.0.0.1）",
+      "pass": true,
+      "detail": "HTTP 200 · 设备：Aurora Mock ESP32-S3\n固件：1.4.2+ota.1 · 芯片：ESP32-S3 (模拟)\n跨域访问成功（localhost → 127.0.0.1）"
+    },
+    {
+      "name": "网页 fetch() 直传 256KB 固件成功",
+      "pass": true,
+      "detail": "网页直传成功 · HTTP 200 · 5ms\n固件校验通过，模拟设备已重启 · 256.0 KB · SHA d455e533a1 | uploads 1 -> 2"
+    },
+    {
+      "name": "地址栏输入 127.0.0.1:端口/health 并自动补全 http://",
+      "pass": true,
+      "detail": "{\"active\":{\"id\":1,\"title\":\"Web 权限自检 · Aurora OTA 浏览器\",\"url\":\"http://127.0.0.1:47800/health\",\"isStart\":false,\"loading\":false,\"hasError\":false},\"addr\":\"http://127.0.0.1:47800/health\",\"backDisabled\":false}"
+    },
+    {
+      "name": "后退按钮返回自检页",
+      "pass": true,
+      "detail": "{\"id\":1,\"title\":\"Web 权限自检 · Aurora OTA 浏览器\",\"url\":\"http://127.0.0.1:47800/demo\",\"isStart\":false,\"loading\":false,\"hasError\":false}"
+    },
+    {
+      "name": "蓝牙设备选择事件被接管（preventDefault / 暂不回调）",
+      "pass": true,
+      "detail": "{\"called\":false,\"picked\":\"\",\"prevented\":true}"
+    },
+    {
+      "name": "手动模式弹出设备选择面板（列出 2 个设备）",
+      "pass": true,
+      "detail": "{\"hidden\":false,\"count\":2,\"names\":[\"ESP32-OTA-A1\",\"ESP32-OTA-B2\"],\"sub\":\"来源：浏览器内置页面\"}"
+    },
+    {
+      "name": "取消蓝牙选择：callback 收到空字符串并关闭弹窗",
+      "pass": true,
+      "detail": "{\"cancelPick\":{\"called\":true,\"picked\":\"\",\"prevented\":true},\"modalAfterCancel\":true}"
+    },
+    {
+      "name": "点击设备后回调返回 deviceId 并关闭弹窗",
+      "pass": true,
+      "detail": "{\"pick1\":{\"called\":true,\"picked\":\"ble-dev-1\",\"prevented\":true},\"modalClosed\":true}"
+    },
+    {
+      "name": "自动模式立即选择第一个蓝牙设备并弹出提示",
+      "pass": true,
+      "detail": "{\"simAuto\":{\"called\":true,\"picked\":\"ble-auto-1\",\"prevented\":true},\"toastText\":\"已自动选择蓝牙设备：ESP32-Auto\"}"
+    },
+    {
+      "name": "权限中心显示 8 类放行能力与最近授权记录",
+      "pass": true,
+      "detail": "{\"hidden\":false,\"items\":8,\"logItems\":8,\"autoChecked\":true,\"logText\":\"11:06:38\\n蓝牙 · 浏览器内置页面 · 已自动选择蓝牙设备：ESP32-Auto\\n11:06:38\\n蓝牙 · 浏览器内置页面 · 网页请求蓝牙设备（发现 2 个）\\n11:06:38\\n蓝牙 · 浏览器内置页面 · 已手动选择蓝牙设备\\n11:06:37\\n蓝牙 · 浏览器内置页面 · 已取消蓝牙设备选择\\n11:06:36\\n蓝牙 · 浏览器内置页面 · 网页请求蓝牙设备（发现 2 个）\\n11:06\"}"
+    },
+    {
+      "name": "新建标签页并显示起始页",
+      "pass": true,
+      "detail": "{\"len\":2,\"active\":{\"id\":2,\"title\":\"起始页\",\"url\":\"\",\"isStart\":true,\"loading\":false,\"hasError\":false},\"startVisible\":true,\"tabs\":2}"
+    },
+    {
+      "name": "关闭当前标签后回到之前的网页标签",
+      "pass": true,
+      "detail": "{\"len\":1,\"active\":{\"id\":1,\"title\":\"Web 权限自检 · Aurora OTA 浏览器\",\"url\":\"http://127.0.0.1:47800/demo\",\"isStart\":false,\"loading\":false,\"hasError\":false},\"startVisible\":false}"
+    },
+    {
+      "name": "权限事件日志覆盖蓝牙等授权记录",
+      "pass": true,
+      "detail": "共 9 条，涉及：蓝牙 / 串口 / 通知"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "01-start.png",
+      "bytes": 571962
+    },
+    {
+      "name": "02-ota-panel.png",
+      "bytes": 530308
+    },
+    {
+      "name": "03-ota-done.png",
+      "bytes": 554354
+    },
+    {
+      "name": "04-demo-page.png",
+      "bytes": 464549
+    },
+    {
+      "name": "05-ble-chooser.png",
+      "bytes": 273208
+    },
+    {
+      "name": "06-perms.png",
+      "bytes": 462925
+    }
+  ],
+  "info": {
+    "port": 47800,
+    "baseUrl": "http://127.0.0.1:47800",
+    "uploads": [
+      {
+        "at": 1797995191264,
+        "bytes": 1572864,
+        "sha": "8ecb5aaf1b3d47d0"
+      },
+      {
+        "at": 1797995195765,
+        "bytes": 262144,
+        "sha": "d455e533a101eccf"
+      }
+    ],
+    "mock": {
+      "version": "1.4.2+ota.2",
+      "bootCount": 2,
+      "lastSize": 262144,
+      "lastSha": "d455e533a101eccf"
+    },
+    "permissionEvents": 9,
+    "settings": {
+      "autoSelectBluetooth": true,
+      "allowLocalNetwork": true,
+      "autoGrantPermissions": true
+    },
+    "requestCount": 12
+  }
+}

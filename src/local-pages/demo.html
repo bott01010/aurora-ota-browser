@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://localhost:* http://127.0.0.1:* https:;">
+<title>Web 权限自检 · Aurora OTA 浏览器</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    color: #1d1d1f;
+    background:
+      radial-gradient(900px 560px at 8% 4%, rgba(255, 196, 216, 0.75), transparent 62%),
+      radial-gradient(820px 620px at 96% 10%, rgba(255, 224, 170, 0.72), transparent 60%),
+      radial-gradient(900px 700px at 84% 100%, rgba(156, 196, 255, 0.8), transparent 64%),
+      radial-gradient(760px 600px at 6% 100%, rgba(196, 172, 255, 0.78), transparent 62%),
+      linear-gradient(135deg, #fbf0f6 0%, #efe9ff 50%, #e3efff 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: min(980px, 100%); margin: 0 auto; padding: 34px 30px 46px; }
+  header.hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: #7c5cbf; text-transform: uppercase; }
+  h1 { margin: 8px 0 0; font-size: 32px; letter-spacing: -0.025em; font-weight: 750; color: #22163f; }
+  .sub { margin: 8px 0 0; font-size: 13.5px; color: #655d7e; line-height: 1.6; max-width: 620px; }
+  .origin-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.72);
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), 0 10px 24px rgba(70, 45, 115, 0.12);
+    font-size: 12px; color: #4d4566; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #2ecc5e; box-shadow: 0 0 0 3px rgba(46, 204, 94, 0.18); flex: none; }
+  .dot.off { background: #ff9f0a; box-shadow: 0 0 0 3px rgba(255, 159, 10, 0.18); }
+  #env-summary { font-family: "SF Mono", Consolas, monospace; font-size: 11px; color: #6a6283; word-break: break-all; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+  .card {
+    position: relative; padding: 18px 18px 16px; border-radius: 20px;
+    background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(26px) saturate(170%); -webkit-backdrop-filter: blur(26px) saturate(170%);
+    box-shadow: 0 16px 40px rgba(65, 42, 110, 0.13), inset 0 0 0 0.5px rgba(255, 255, 255, 0.9);
+    display: flex; flex-direction: column; min-width: 0;
+  }
+  .card.wide { grid-column: 1 / -1; }
+  .card-head { display: flex; align-items: flex-start; gap: 11px; }
+  .ic {
+    width: 38px; height: 38px; flex: none; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+    color: #fff; box-shadow: 0 6px 14px rgba(40, 30, 90, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .ic svg { width: 20px; height: 20px; }
+  .ic.blue { background: linear-gradient(140deg, #4ba6ff, #0a6cff 58%, #5a4ff3); }
+  .ic.orange { background: linear-gradient(140deg, #ffb340, #ff8a00 55%, #ff6a3d); }
+  .ic.green { background: linear-gradient(140deg, #4be37a, #16b364 55%, #0aa58b); }
+  .ic.purple { background: linear-gradient(140deg, #c36bff, #8e5cf6 55%, #6f46e8); }
+  .ic.grey { background: linear-gradient(140deg, #9a9aa2, #6e6e73 60%, #48484d); }
+  .card h2 { margin: 1px 0 0; font-size: 15px; font-weight: 700; letter-spacing: 0.01em; color: #1f1638; }
+  .card .desc { margin: 4px 0 0; font-size: 12px; line-height: 1.55; color: #665e80; }
+  .card code { font-family: "SF Mono", Consolas, monospace; font-size: 10.8px; padding: 1px 4px; border-radius: 4px; background: rgba(60, 50, 95, 0.08); color: #493f86; word-break: break-all; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
+    margin-top: 12px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: rgba(118, 118, 128, 0.12); color: #5b5570;
+  }
+  .badge.ok { background: rgba(46, 204, 94, 0.14); color: #16773a; }
+  .badge.err { background: rgba(255, 69, 58, 0.12); color: #b3261e; }
+  .badge.warn { background: rgba(255, 159, 10, 0.16); color: #8a5300; }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.75; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button.btn {
+    height: 32px; padding: 0 13px; border-radius: 9px; border: 0.5px solid rgba(0, 0, 0, 0.09);
+    background: rgba(255, 255, 255, 0.9); color: #1d1d1f; font: inherit; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: background .15s ease, box-shadow .15s ease, transform .08s ease;
+    box-shadow: 0 1px 2px rgba(30, 20, 60, 0.06);
+  }
+  button.btn:hover { background: #fff; box-shadow: 0 4px 10px rgba(30, 20, 60, 0.1); }
+  button.btn:active { transform: scale(0.97); }
+  button.btn.primary {
+    background: linear-gradient(180deg, #1a8cff, #0071e3); color: #fff; border-color: rgba(0, 80, 180, 0.45);
+    box-shadow: 0 4px 12px rgba(0, 122, 255, 0.32), inset 0 0.5px 0 rgba(255, 255, 255, 0.32);
+  }
+  .result {
+    margin-top: 10px; padding: 9px 10px; border-radius: 10px; font-size: 11.5px; line-height: 1.55;
+    background: rgba(60, 50, 95, 0.055); color: #554d6e; word-break: break-word; white-space: pre-wrap;
+    min-height: 36px; font-family: "SF Mono", Consolas, monospace;
+  }
+  .result.ok { background: rgba(46, 204, 94, 0.11); color: #166534; }
+  .result.err { background: rgba(255, 69, 58, 0.09); color: #a1231c; }
+  .hint-line { margin-top: 8px; font-size: 11px; color: #8a839c; line-height: 1.5; }
+  footer { margin-top: 22px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: rgba(55, 40, 90, 0.58); }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 26px; } .wrap { padding: 24px 18px 36px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Aurora OTA Browser · Self Check</div>
+      <h1>Web 权限自检</h1>
+      <p class="sub">这个页面由浏览器内置的本地服务提供（仅监听 127.0.0.1），用来验证网页能否直接调用蓝牙、串口、USB、HID 与本地网络能力。点击按钮时，浏览器会自动放行并自动选择第一个设备。</p>
+    </div>
+    <div class="origin-pill" title="当前页面地址">
+      <span class="dot" id="secure-dot"></span>
+      <span id="env-summary">正在读取环境…</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card" id="card-ble">
+      <div class="card-head">
+        <span class="ic blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>
+        </span>
+        <div>
+          <h2>蓝牙 Web Bluetooth（BLE）</h2>
+          <p class="desc">调用 <code>navigator.bluetooth.requestDevice()</code>，浏览器会自动放行并接管设备选择。</p>
+        </div>
+      </div>
+      <span class="badge" id="st-ble">检测中…</span>
+      <div class="actions">
+        <button class="btn primary" id="btn-ble" type="button">请求蓝牙设备</button>
+      </div>
+      <div class="result" id="ble-result">尚未请求设备</div>
+      <div class="hint-line">Web Bluetooth 仅支持 BLE（GATT 服务）；需要电脑有可用的蓝牙适配器。</div>
+    </section>
+
+    <section class="card" id="card-serial">
+      <div class="card-head">
+        <span class="ic orange">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8v8M4.5 9.5v5M17.5 8v8M19.5 9.5v5"/><rect x="8.5" y="6.5" width="7" height="11" rx="2"/><path d="M12 9.5v5"/></svg>
+        </span>
+        <div>
+          <h2>串口 Web Serial</h2>
+          <p class="desc">调用 <code>navigator.serial.requestPort()</code>，自动选择第一个可用串口，常用于 ESP 烧录与串口 OTA。</p>
+        </div>
+      </div>
+      <span class="badge" id="st-serial">检测中…</span>
+      <div class="actions">
+        <button class="btn primary" id="btn-serial" type="button">请求串口设备</button>
+        <button class="btn" id="btn-serial-list" type="button">查看已授权串口</button>
+      </div>
+      <div class="result" id="serial-result">尚未请求串口</div>
+    </section>
+
+    <section class="card" id="card-usb">
+      <div class="card-head">
+        <span class="ic purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5"/><path d="M12 11l4.2-3.1V4.6"/><path d="M12 14l-4.2-3.1V7.4"/><circle cx="12" cy="20" r="1.6" fill="currentColor" stroke="none"/><circle cx="16.2" cy="4" r="1" fill="currentColor" stroke="none"/><rect x="6.4" y="6.2" width="2.8" height="2.8" rx=".7" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <div>
+          <h2>USB WebUSB 与 HID</h2>
+          <p class="desc"><code>navigator.usb.requestDevice()</code> 与 <code>navigator.hid.requestDevice()</code> 同样自动放行。</p>
+        </div>
+      </div>
+      <span class="badge" id="st-usb">检测中…</span>
+      <span class="badge" id="st-hid" style="display:none">检测中…</span>
+      <div class="actions">
+        <button class="btn" id="btn-usb" type="button">请求 USB 设备</button>
+        <button class="btn" id="btn-hid" type="button">请求 HID 设备</button>
+      </div>
+      <div class="result" id="usb-result">尚未请求 USB / HID</div>
+    </section>
+
+    <section class="card" id="card-notify">
+      <div class="card-head">
+        <span class="ic grey">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.4c0 4.4-2.9 8-7 9.6-4.1-1.6-7-5.2-7-9.6V6l7-3z"/><path d="M9 12l2.2 2.2L15.4 10"/></svg>
+        </span>
+        <div>
+          <h2>通知与通用权限</h2>
+          <p class="desc">网页请求通知、定位、摄像头、剪贴板等权限时，浏览器自动点「允许」，无需人工确认。</p>
+        </div>
+      </div>
+      <span class="badge" id="st-notify">检测中…</span>
+      <div class="actions">
+        <button class="btn primary" id="btn-notify" type="button">请求通知权限</button>
+      </div>
+      <div class="result" id="notify-result">尚未请求通知权限</div>
+    </section>
+
+    <section class="card wide" id="card-local">
+      <div class="card-head">
+        <span class="ic green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5a13 13 0 0 1 17 0"/><path d="M6.5 13a8.5 8.5 0 0 1 11 0"/><path d="M9.5 16.3a4 4 0 0 1 5 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <div>
+          <h2>本地网络 / Wi-Fi OTA</h2>
+          <p class="desc">网页直接访问局域网设备：内置模拟设备提供 <code>GET /mock-device/api/info</code> 与 <code>POST /mock-device/update</code>，可以在本页用 <code>fetch()</code> 完成一次真实的 HTTP 固件上传。</p>
+        </div>
+      </div>
+      <span class="badge" id="st-local">检测中…</span>
+      <div class="actions">
+        <button class="btn primary" id="btn-local-test" type="button">跨域请求模拟设备信息</button>
+        <button class="btn" id="btn-web-ota" type="button">用网页 fetch 直传 256KB 测试固件</button>
+      </div>
+      <div class="result" id="local-result">尚未访问本地设备</div>
+      <div class="result" id="ota-result">尚未通过网页上传固件</div>
+      <div class="hint-line">说明：本页通过 <code>http://localhost:端口</code> 跨域访问 <code>http://127.0.0.1:端口</code> 的模拟设备；真实局域网设备若未开启 CORS，请使用浏览器右上角的「OTA 控制台」，它走主进程直连通道，不受 CORS 限制。</div>
+    </section>
+  </main>
+
+  <footer>
+    <span>由 Aurora OTA 浏览器内置本地服务提供 · 仅监听 127.0.0.1</span>
+    <span id="ua-line">—</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var port = location.port || '47800';
+  var crossOriginBase = 'http://localhost:' + port;
+
+  function setBadge(id, tone, text) {
+    var el = $(id);
+    if (!el) return;
+    el.className = 'badge' + (tone ? ' ' + tone : '');
+    el.textContent = text;
+  }
+  function setResult(id, tone, text) {
+    var el = $(id);
+    if (!el) return;
+    el.className = 'result' + (tone ? ' ' + tone : '');
+    el.textContent = text;
+  }
+  function fmtBytes(n) {
+    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(2) + ' MB';
+    if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+    return n + ' B';
+  }
+
+  // ---------------- 环境自检 ----------------
+  var env = {
+    secure: !!window.isSecureContext,
+    origin: location.origin,
+    bluetooth: typeof navigator.bluetooth !== 'undefined',
+    serial: typeof navigator.serial !== 'undefined',
+    usb: typeof navigator.usb !== 'undefined',
+    hid: typeof navigator.hid !== 'undefined',
+    bluetoothAvailable: null,
+  };
+
+  $('env-summary').textContent = location.host + ' · ' + (env.secure ? '安全上下文' : '非安全上下文') + ' · 蓝牙/串口/USB/HID ' +
+    [env.bluetooth ? '有' : '无', env.serial ? '有' : '无', env.usb ? '有' : '无', env.hid ? '有' : '无'].join('/');
+  $('secure-dot').className = 'dot' + (env.secure ? '' : ' off');
+  $('ua-line').textContent = 'UA: ' + (navigator.userAgent.indexOf('Electron') >= 0 ? 'Electron / Chromium' : navigator.platform);
+
+  if (env.bluetooth) {
+    setBadge('st-ble', '', '检测适配器…');
+    navigator.bluetooth.getAvailability().then(function (ok) {
+      env.bluetoothAvailable = ok;
+      if (ok) {
+        setBadge('st-ble', 'ok', 'API 可用 · 适配器就绪');
+        setResult('ble-result', 'ok', 'Web Bluetooth 已就绪，点击上方按钮即可请求设备（浏览器会自动放行并选择第一个设备）。');
+      } else {
+        setBadge('st-ble', 'warn', 'API 可用 · 未找到蓝牙适配器');
+        setResult('ble-result', '', 'navigator.bluetooth 存在，但当前系统没有可用的蓝牙适配器。');
+      }
+    }).catch(function (err) {
+      setBadge('st-ble', 'warn', 'API 可用 · 适配器状态未知');
+      setResult('ble-result', '', 'getAvailability() 失败：' + (err && err.message ? err.message : err));
+    });
+  } else {
+    setBadge('st-ble', 'err', 'API 不可用');
+  }
+
+  if (env.serial) {
+    setBadge('st-serial', 'ok', 'API 可用 · 自动选口已开启');
+  } else {
+    setBadge('st-serial', 'err', 'API 不可用');
+  }
+  if (env.usb) {
+    setBadge('st-usb', 'ok', 'WebUSB 可用');
+  } else {
+    setBadge('st-usb', 'err', 'WebUSB 不可用');
+  }
+  if (env.hid) {
+    var hidBadge = $('st-hid');
+    if (hidBadge) {
+      hidBadge.style.display = '';
+      hidBadge.className = 'badge ok';
+      hidBadge.textContent = 'WebHID 可用';
+    }
+  }
+  setBadge('st-notify', 'ok', '权限自动放行中');
+  setBadge('st-local', 'ok', '本地网络已放行');
+
+  // ---------------- 蓝牙 ----------------
+  $('btn-ble').addEventListener('click', function () {
+    if (!env.bluetooth) {
+      setResult('ble-result', 'err', '当前环境不支持 navigator.bluetooth');
+      return;
+    }
+    setResult('ble-result', '', '正在请求蓝牙设备…（浏览器会自动选择第一个匹配设备）');
+    navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: ['battery_service', 'device_information', '0000ffe0-0000-1000-8000-00805f9b34fb']
+    }).then(function (device) {
+      setResult('ble-result', 'ok', '已连接：' + (device.name || '未命名设备') + '\n设备 ID：' + device.id + '\nGATT 已连接：' + device.gatt.connected);
+      device.addEventListener('gattserverdisconnected', function () {
+        setResult('ble-result', 'err', '设备已断开：' + (device.name || device.id));
+      });
+    }).catch(function (err) {
+      setResult('ble-result', 'err', '请求失败：' + (err && err.message ? err.message : err));
+    });
+  });
+
+  // ---------------- 串口 ----------------
+  $('btn-serial').addEventListener('click', function () {
+    if (!env.serial) {
+      setResult('serial-result', 'err', '当前环境不支持 navigator.serial');
+      return;
+    }
+    setResult('serial-result', '', '正在请求串口…（浏览器会自动选择第一个可用串口）');
+    navigator.serial.requestPort().then(function (portObj) {
+      var info = portObj.getInfo ? portObj.getInfo() : {};
+      setResult('serial-result', 'ok', '已授权串口：' + (info.usbVendorId ? ('VID 0x' + info.usbVendorId.toString(16) + ' / PID 0x' + (info.usbProductId || 0).toString(16)) : '虚拟串口或未知厂商'));
+    }).catch(function (err) {
+      setResult('serial-result', 'err', '请求失败：' + (err && err.message ? err.message : err));
+    });
+  });
+  $('btn-serial-list').addEventListener('click', function () {
+    if (!env.serial) return;
+    navigator.serial.getPorts().then(function (ports) {
+      if (!ports.length) {
+        setResult('serial-result', '', '已授权串口列表为空（权限已放行，但还没有选过设备）');
+        return;
+      }
+      setResult('serial-result', 'ok', '已授权 ' + ports.length + ' 个串口：\n' + ports.map(function (p, i) {
+        var info = p.getInfo ? p.getInfo() : {};
+        return '#' + (i + 1) + ' VID=' + (info.usbVendorId || '-') + ' PID=' + (info.usbProductId || '-');
+      }).join('\n'));
+    }).catch(function (err) {
+      setResult('serial-result', 'err', '读取失败：' + (err && err.message ? err.message : err));
+    });
+  });
+
+  // ---------------- USB / HID ----------------
+  $('btn-usb').addEventListener('click', function () {
+    if (!env.usb) {
+      setResult('usb-result', 'err', '当前环境不支持 navigator.usb');
+      return;
+    }
+    setResult('usb-result', '', '正在请求 USB 设备…');
+    navigator.usb.requestDevice({ filters: [] }).then(function (dev) {
+      setResult('usb-result', 'ok', '已授权 USB 设备：' + (dev.productName || '未命名设备') + '（VID 0x' + dev.vendorId.toString(16) + ' / PID 0x' + dev.productId.toString(16) + '）');
+    }).catch(function (err) {
+      setResult('usb-result', 'err', '请求失败：' + (err && err.message ? err.message : err));
+    });
+  });
+  $('btn-hid').addEventListener('click', function () {
+    if (!env.hid) {
+      setResult('usb-result', 'err', '当前环境不支持 navigator.hid');
+      return;
+    }
+    setResult('usb-result', '', '正在请求 HID 设备…');
+    navigator.hid.requestDevice({ filters: [] }).then(function (devices) {
+      setResult('usb-result', 'ok', '已授权 ' + devices.length + ' 个 HID 设备' + (devices[0] ? '：' + (devices[0].productName || '未命名设备') : ''));
+    }).catch(function (err) {
+      setResult('usb-result', 'err', '请求失败：' + (err && err.message ? err.message : err));
+    });
+  });
+
+  // ---------------- 通知权限 ----------------
+  $('btn-notify').addEventListener('click', function () {
+    if (typeof Notification === 'undefined') {
+      setResult('notify-result', 'err', '当前环境不支持 Notification');
+      return;
+    }
+    setResult('notify-result', '', '正在请求通知权限…');
+    Notification.requestPermission().then(function (result) {
+      setResult('notify-result', result === 'granted' ? 'ok' : 'err', 'Notification.requestPermission() → ' + result);
+    }).catch(function (err) {
+      setResult('notify-result', 'err', '请求失败：' + (err && err.message ? err.message : err));
+    });
+  });
+
+  // ---------------- 本地网络测试 ----------------
+  $('btn-local-test').addEventListener('click', function () {
+    setResult('local-result', '', 'GET ' + crossOriginBase + '/mock-device/api/info …');
+    fetch(crossOriginBase + '/mock-device/api/info', { cache: 'no-store' })
+      .then(function (res) { return res.text().then(function (t) { return { status: res.status, text: t }; }); })
+      .then(function (out) {
+        var data = null;
+        try { data = JSON.parse(out.text); } catch (e) {}
+        if (data && data.ok) {
+          setResult('local-result', 'ok', 'HTTP ' + out.status + ' · 设备：' + data.device + '\n固件：' + data.firmware + ' · 芯片：' + data.chip + '\n跨域访问成功（localhost → 127.0.0.1）');
+        } else {
+          setResult('local-result', out.status < 300 ? 'ok' : 'err', 'HTTP ' + out.status + ' · ' + out.text.slice(0, 200));
+        }
+      })
+      .catch(function (err) {
+        setResult('local-result', 'err', '访问失败：' + (err && err.message ? err.message : err));
+      });
+  });
+
+  $('btn-web-ota').addEventListener('click', function () {
+    var size = 256 * 1024;
+    var bytes = new Uint8Array(size);
+    var head = new TextEncoder().encode('AURORA-WEB-OTA\0');
+    bytes.set(head, 0);
+    for (var i = head.length; i < size; i++) bytes[i] = (i * 17 + 3) & 0xff;
+    setResult('ota-result', '', '正在用网页 fetch() 上传 ' + fmtBytes(size) + ' 到 ' + crossOriginBase + '/mock-device/update …');
+    var t0 = performance.now();
+    fetch(crossOriginBase + '/mock-device/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream', 'X-OTA-Filename': 'web-demo-256KB.bin' },
+      body: bytes
+    }).then(function (res) { return res.text().then(function (t) { return { status: res.status, text: t }; }); })
+      .then(function (out) {
+        var data = null;
+        try { data = JSON.parse(out.text); } catch (e) {}
+        var ms = Math.round(performance.now() - t0);
+        if (data && data.ok) {
+          setResult('ota-result', 'ok', '网页直传成功 · HTTP ' + out.status + ' · ' + ms + 'ms\n' + data.message + ' · ' + fmtBytes(data.bytes) + ' · SHA ' + String(data.sha256 || '').slice(0, 10));
+        } else {
+          setResult('ota-result', 'err', 'HTTP ' + out.status + ' · ' + out.text.slice(0, 200));
+        }
+      })
+      .catch(function (err) {
+        setResult('ota-result', 'err', '上传失败：' + (err && err.message ? err.message : err));
+      });
+  });
+
+  // 根据 hash 高亮对应卡片
+  function focusFromHash() {
+    var map = { '#ble': 'card-ble', '#serial': 'card-serial', '#local': 'card-local', '#notify': 'card-notify', '#usb': 'card-usb' };
+    var el = $(map[location.hash]);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'auto', block: 'center' });
+    el.style.transition = 'box-shadow .3s ease';
+    el.style.boxShadow = '0 0 0 3px rgba(0, 122, 255, 0.35), 0 16px 40px rgba(65, 42, 110, 0.16)';
+    setTimeout(function () { el.style.boxShadow = ''; }, 2400);
+  }
+  window.addEventListener('hashchange', focusFromHash);
+  focusFromHash();
+
+  window.__demo = { env: env, crossOriginBase: crossOriginBase, port: port };
+})();
+</script>
+</body>
+</html>

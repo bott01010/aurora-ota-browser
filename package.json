@@ -1,0 +1,26 @@
+{
+  "name": "aurora-ota-browser",
+  "version": "1.0.0",
+  "description": "Safari 风格、专为网页固件 OTA 打造的桌面浏览器（自动放行蓝牙 / 串口 / USB / 本地网络权限）",
+  "main": "src/main/main.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node scripts/start.js",
+    "smoke": "node scripts/start.js test/smoke.js",
+    "icon": "node scripts/make-icon.js",
+    "ios:icon": "node scripts/make-ios-icon.js",
+    "ios:validate": "python scripts/validate-ios.py",
+    "ios:shim": "node scripts/embed-ios-shim.js",
+    "test:shim": "node test/webbluetooth-shim.test.js",
+    "verify:ipa": "python test/verify-ipa.py"
+  },
+  "keywords": [],
+  "author": "bott01010",
+  "license": "MIT",
+  "productName": "Aurora OTA 浏览器",
+  "devDependencies": {
+    "electron": "^45.8.2"
+  }
+}
